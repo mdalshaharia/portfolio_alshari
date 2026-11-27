@@ -1,0 +1,295 @@
+/* components/Navbar.module.css
+   Everything about the navbar animation lives here.
+   Timing knobs: 0.5s / 0.6s delays below control the "sideways first, then down" sequence. */
+
+/* ---------- The expanding box ---------- */
+
+.shell {
+  --ease: cubic-bezier(0.76, 0, 0.24, 1);
+
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  z-index: 50;
+  width: min(340px, calc(100% - 2rem));
+  max-width: 100%;
+  height: 44px;
+  transform: translateX(-50%) translateZ(0);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--brown);
+  color: var(--cream);
+  /* Keep the expanding box's layout/paint work scoped to itself */
+  contain: layout paint;
+
+  /* CLOSING: collapse upward first, then shrink sideways */
+  transition:
+    height 0.7s var(--ease),
+    width 0.7s var(--ease) 0.5s,
+    top 0.7s var(--ease) 0.5s,
+    border-radius 0.7s var(--ease) 0.5s;
+}
+
+.shell[data-open="true"] {
+  top: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  border-radius: 0;
+
+  /* OPENING: stretch left and right first, then drop downward */
+  transition:
+    width 0.7s var(--ease),
+    top 0.7s var(--ease),
+    border-radius 0.7s var(--ease),
+    height 0.9s var(--ease) 0.6s;
+}
+
+/* ---------- Top bar (logo + toggle) ---------- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 0.5rem 0 1rem;
+  transition:
+    height 0.7s var(--ease),
+    padding 0.7s var(--ease) 0.5s;
+}
+
+.shell[data-open="true"] .bar {
+  height: 72px;
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  transition:
+    height 0.9s var(--ease) 0.6s,
+    padding 0.7s var(--ease);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cream);
+}
+
+/* ---------- Hamburger -> X ---------- */
+
+.toggle {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.line {
+  position: absolute;
+  left: 50%;
+  width: 18px;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    top 0.5s var(--ease),
+    transform 0.5s var(--ease);
+}
+
+.line:nth-child(1) {
+  top: calc(50% - 3.5px);
+  transform: translate(-50%, -50%);
+}
+.line:nth-child(2) {
+  top: calc(50% + 3.5px);
+  transform: translate(-50%, -50%);
+}
+
+.shell[data-open="true"] .line:nth-child(1) {
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.shell[data-open="true"] .line:nth-child(2) {
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.toggle:focus-visible,
+.logo:focus-visible,
+.link:focus-visible,
+.social:focus-visible,
+.email:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 4px;
+}
+
+/* ---------- Panel (your info) ---------- */
+
+.panel {
+  position: absolute;
+  top: 72px;
+  left: 0;
+  right: 0;
+  /* Fixed to the viewport instead of the shell so the shell's height
+     animation only clips the panel. If this tracked the shell height,
+     the whole grid would re-layout every frame while closing. */
+  height: calc(100vh - 72px);
+  height: calc(100dvh - 72px);
+  overflow-y: auto;
+  /* Isolate the panel's layout/paint while the shell resizes */
+  contain: layout paint;
+  /* hidden = not focusable / not readable while closed */
+  visibility: hidden;
+  transition: visibility 0s linear 0.35s;
+}
+
+.shell[data-open="true"] .panel {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+/* Staggered fade-up. Usage: className={styles.reveal} style={{ "--i": 2 }} */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+}
+
+.shell[data-open="true"] .reveal {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.8s var(--ease);
+  transition-delay: calc(0.95s + var(--i, 0) * 90ms);
+}
+
+/* ---------- Panel typography ---------- */
+
+.eyebrow {
+  margin-bottom: 0.75rem;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+.link {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid rgba(240, 238, 232, 0.15);
+  color: inherit;
+  text-decoration: none;
+}
+
+.linkIndex {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+}
+
+.linkLabel {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(2.5rem, 7vw, 4.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  transition: transform 0.5s var(--ease);
+}
+
+.link:hover .linkLabel {
+  transform: translateX(0.75rem);
+}
+
+.bio {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.email {
+  display: inline-block;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  letter-spacing: -0.02em;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(240, 238, 232, 0.3);
+  transition: border-color 0.3s;
+}
+.email:hover {
+  border-color: var(--cream);
+}
+
+.meta {
+  margin-top: 0.75rem;
+  font-size: 13px;
+  opacity: 0.7;
+}
+
+.socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.social {
+  padding-bottom: 2px;
+  font-size: 13px;
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(240, 238, 232, 0.3);
+  transition: border-color 0.3s;
+}
+.social:hover {
+  border-color: var(--cream);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #9bd18b;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .shell * {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    animation: none !important;
+  }
+}
