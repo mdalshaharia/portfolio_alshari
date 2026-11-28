@@ -9,7 +9,8 @@ const btnGhost =
   "inline-flex items-center gap-2 rounded-[3px] border border-[var(--line)] px-5 py-2.5 text-[13px] text-[var(--brown)] transition-colors hover:border-[var(--brown)]";
 
 export default function ProjectHeader({ project }) {
-  const { title, tagline, summary, category, year, status, featured, links = {} } = project;
+  const { title, tagline, summary, category, year, status, featured } = project;
+  const links = project.links ?? {};
 
   return (
     <header className="pt-28 sm:pt-32">

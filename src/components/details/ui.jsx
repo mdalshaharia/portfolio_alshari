@@ -50,7 +50,7 @@ export function Pill({ children }) {
 
 export function Chip({ children }) {
   return (
-    <span className="rounded-[3px] border border-[var(--line)] bg-white/60 px-2.5 py-1 text-[12px] text-[var(--brown)]">
+    <span className="rounded-[3px] border border-[var(--line)] bg-white/60 px-2 py-0.5 text-[11px] leading-5 text-[var(--brown)]">
       {children}
     </span>
   );

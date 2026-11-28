@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 
 const PAGE_SIZE = 8;
@@ -29,9 +28,7 @@ export async function getproducts(params = {}) {
   cacheLife("minutes");
   cacheTag("projects");
 
-  const res = await fetch(buildUrl("/projects", { limit: PAGE_SIZE, ...params }), {
-    next: { revalidate: 60, tags: ["projects"] },
-  });
+  const res = await fetch(buildUrl("/projects", { limit: PAGE_SIZE, ...params }));
 
   if (!res.ok) throw new Error("Failed to load projects");
 
@@ -39,14 +36,16 @@ export async function getproducts(params = {}) {
   return Array.isArray(data) ? data : [];
 }
 
-export const getProduct = cache(async (id) => {
+export async function getProduct(id) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("projects");
+
   if (!id) return null;
 
-  const res = await fetch(`${BASE_URL}/projects/${encodeURIComponent(id)}`, {
-    next: { revalidate: 60, tags: ["projects"] },
-  });
+  const res = await fetch(`${BASE_URL}/projects/${encodeURIComponent(id)}`);
 
   if (res.status === 404) return null;
   if (!res.ok) throw new Error("Failed to load project");
   return res.json();
-});
+}
