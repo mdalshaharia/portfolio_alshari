@@ -38,6 +38,9 @@ export const LIMITS = {
   seoDescription: 160,
 };
 
+// Resolved once at module load so rendering the form never reads the clock.
+const CURRENT_YEAR = String(new Date().getFullYear());
+
 /* ---------- Blank form ---------- */
 
 export function emptyProject() {
@@ -48,23 +51,14 @@ export function emptyProject() {
     summary: "",
 
     category: "Web development",
-    client: "",
-    year: String(new Date().getFullYear()),
+    year: CURRENT_YEAR,
     status: "In progress",
-    duration: "",
     featured: false,
-    order: "",
 
     role: "",
     team: [{ name: "", role: "" }],
 
     stack: { frontend: [], backend: [], database: [], tools: [] },
-
-    overview: "",
-    problem: "",
-    solution: "",
-    features: [""],
-    results: [{ label: "", value: "" }],
 
     cover: { src: "", alt: "" },
     gallery: [],
@@ -133,12 +127,9 @@ export function cleanProject(raw = {}) {
     summary: str(raw.summary),
 
     category: str(raw.category),
-    client: str(raw.client),
     year: toInt(raw.year),
     status: str(raw.status),
-    duration: str(raw.duration),
     featured: Boolean(raw.featured),
-    order: toInt(raw.order),
 
     role: str(raw.role),
     team: list(raw.team)
@@ -146,14 +137,6 @@ export function cleanProject(raw = {}) {
       .filter((m) => m.name),
 
     stack,
-
-    overview: str(raw.overview),
-    problem: str(raw.problem),
-    solution: str(raw.solution),
-    features: list(raw.features).map(str).filter(Boolean),
-    results: list(raw.results)
-      .map((r) => ({ label: str(r?.label), value: str(r?.value) }))
-      .filter((r) => r.label && r.value),
 
     cover: { src: str(raw.cover?.src), alt: str(raw.cover?.alt) },
     gallery: list(raw.gallery)
@@ -172,9 +155,16 @@ export function cleanProject(raw = {}) {
 
 // Fill blanks that can be derived (case study link, SEO text)
 export function withDefaults(data) {
+  // The form no longer edits links.caseStudy directly, so keep the generated
+  // /projects/<slug> link in sync when the slug changes. Custom links survive.
+  const caseStudy =
+    !data.links.caseStudy || data.links.caseStudy.startsWith("/projects/")
+      ? `/projects/${data.slug}`
+      : data.links.caseStudy;
+
   return {
     ...data,
-    links: { ...data.links, caseStudy: data.links.caseStudy || `/projects/${data.slug}` },
+    links: { ...data.links, caseStudy },
     seo: {
       title: data.seo.title || `${data.title} | ${siteConfig.name}`,
       description: data.seo.description || data.summary.slice(0, LIMITS.seoDescription),
@@ -211,19 +201,9 @@ export function validateProject(raw = {}) {
   if (d.year === null) add("year", "Year is required.");
   else if (Number.isNaN(d.year) || d.year < 2000 || d.year > 2100) add("year", "Enter a valid year.");
 
-  if (d.order !== null && (Number.isNaN(d.order) || d.order < 0)) add("order", "Use a whole number, 0 or more.");
-
   // Team
   list(raw.team).forEach((m, i) => {
     if (str(m?.role) && !str(m?.name)) add(`team.${i}.name`, "Add a name or remove this row.");
-  });
-
-  // Results
-  list(raw.results).forEach((r, i) => {
-    const label = str(r?.label);
-    const value = str(r?.value);
-    if (label && !value) add(`results.${i}.value`, "Add a value.");
-    if (value && !label) add(`results.${i}.label`, "Add a label.");
   });
 
   // Cover

@@ -1,18 +1,29 @@
 // app/page.js
-// import Hero from "../components/Hero";
 
+import Footer from "@/components/Footer/Footer";
 import Hero from "@/components/Hero/Hero";
 import Navbar from "@/components/Navbar/Navbar";
+import Objectives from "@/components/Objectives/Objectives";
+import Services from "@/components/profile/Services";
 import ProjectShowcase from "@/components/ProjectShowcase/ProjectShowcase";
-import ServicesChapter from "@/components/Services/ServicesChapter";
+import Reveal from "@/components/utils/Reveal";
+import { about } from "@/data/aboutData";
 
 export default function HomePage() {
   return (
-    <main>
-      <Navbar></Navbar>
-      <Hero />
-      <ServicesChapter></ServicesChapter>
-      <ProjectShowcase></ProjectShowcase>
-    </main>
+    <>
+      <Navbar />
+      <main>
+        <Hero />
+        <Reveal>
+          <Services services={about.services} />
+        </Reveal>
+        <Reveal>
+          <ProjectShowcase />
+        </Reveal>
+        <Objectives />
+      </main>
+      <Footer />
+    </>
   );
 }

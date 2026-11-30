@@ -2,33 +2,34 @@
 // All editable content lives here. Change text/links here, not inside components.
 
 export const siteConfig = {
-  name: "alshari",
+  name: "Alshari",
   role: "Web Designer & Developer",
   bio: "I design and build clean, fast websites for businesses and organizations. Tell me what you need and let's make it real.",
-  email: "hello@example.com",
+  email: "mdshahriar376@gmail.com",
+  phone: "+880 1605-763746",
   location: "Your City, Country",
   availability: "Available for new projects",
 };
 
 export const navLinks = [
   { label: "Home", href: "/" },
-  { label: "Work", href: "/#work" },
+  { label: "Work", href: "/projects" },
   { label: "Services", href: "/#services" },
-  { label: "About", href: "/#about" },
+  { label: "About", href: "/#objective" },
   { label: "Contact", href: "/#contact" },
 ];
 
 export const socialLinks = [
-  { label: "GitHub", href: "https://github.com/" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/" },
-  { label: "Facebook", href: "https://www.facebook.com/" },
+  { label: "GitHub", href: "https://github.com/mdalshaharia" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/alshaharia-bhuiyan-017a81323" },
+  { label: "Facebook", href: "https://www.facebook.com/al.shahariar.9406" },
 ];
 
 export const heroContent = {
   eyebrow: "Web design & development",
   headline: "Need a website?",
-  searchPlaceholder: "Search projects, services, articles",
+  searchPlaceholder: "Search projects by name, stack or category",
   searchLabel: "Search",
-  primaryCta: { label: "Start a project", href: "/#contact" },
-  secondaryCta: { label: "See selected work", href: "/#work" },
+  primaryCta: { label: "Contact Me", href: "/#contact" },
+  secondaryCta: { label: "See My Projects", href: "/projects" },
 };

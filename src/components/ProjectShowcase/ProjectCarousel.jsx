@@ -3,33 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Playfair_Display, Inter } from "next/font/google";
-
-/* ---------- Fonts ---------- */
-const heading = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500"],
-  display: "swap",
-});
-const body = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  display: "swap",
-});
 
 const SECTION_LABEL = "Recent projects";
 const FADE_MS = 200;
 
-/* ---------- Theme (change colors here) ---------- */
+/* ---------- Theme (design tokens from app/globals.css) ---------- */
 const THEME = {
-  bg: "bg-[#f3f1ea]",
-  ink: "text-[#4a3f2d]",
-  text: "text-[#3b4252]",
-  accent: "text-[#b8651b]",
-  line: "border-[#dcd7c9]",
-  panel: "bg-[#c9b497]",
-  panelLine: "border-[#d9c9b0]",
-  button: "bg-[#4a3f2d] text-[#f6ecd9] hover:bg-[#5a4d38]",
+  bg: "bg-[var(--cream)]",
+  ink: "text-[var(--brown)]",
+  text: "text-[var(--brown-soft)]",
+  accent: "text-[var(--brown-soft)]",
+  line: "border-[var(--line)]",
+  panel: "bg-[#c9b596]",
+  panelLine: "border-[var(--line)]",
+  button: "bg-[var(--brown)] text-[var(--cream-light)] hover:bg-[#3a3123]",
 };
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -59,7 +46,7 @@ function Cover({ image, priority }) {
           aria-hidden="true"
           className={`${THEME.panelLine} absolute inset-3 border`}
         />
-        <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-[10px] text-[#4a3f2d]/80">
+        <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-[10px] text-[var(--brown-soft)]">
           Project screenshot: add an image to show it here
         </p>
       </>
@@ -129,9 +116,9 @@ export default function ProjectCarousel({ projects }) {
     <section
       aria-roledescription="carousel"
       aria-label={SECTION_LABEL}
-      className={`${THEME.bg} ${body.className} w-full`}
+      className={`${THEME.bg} w-full`}
     >
-      <div className="mx-auto grid max-w-[1440px] gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:p-10">
+      <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:px-10 lg:py-24 mt-40">
         {/* Left: text */}
         <div className="flex min-h-[22rem] flex-col justify-between lg:min-h-[34rem]">
           {/* Top bar: label + counter + controls */}
@@ -150,7 +137,7 @@ export default function ProjectCarousel({ projects }) {
                     type="button"
                     onClick={() => go(-1)}
                     aria-label="Previous project"
-                    className={`${THEME.line} flex h-8 w-8 items-center justify-center border transition-colors hover:bg-[#e8e4d8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a3f2d]`}
+                    className={`${THEME.line} flex h-8 w-8 items-center justify-center border transition-colors hover:bg-[var(--cream-light)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brown)]`}
                   >
                     <Arrow className="rotate-180" />
                   </button>
@@ -158,7 +145,7 @@ export default function ProjectCarousel({ projects }) {
                     type="button"
                     onClick={() => go(1)}
                     aria-label="Next project"
-                    className={`${THEME.line} flex h-8 w-8 items-center justify-center border transition-colors hover:bg-[#e8e4d8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a3f2d]`}
+                    className={`${THEME.line} flex h-8 w-8 items-center justify-center border transition-colors hover:bg-[var(--cream-light)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brown)]`}
                   >
                     <Arrow />
                   </button>
@@ -170,7 +157,7 @@ export default function ProjectCarousel({ projects }) {
           {/* Project details */}
           <div aria-live="polite" className={fade}>
             <h2
-              className={`${heading.className} ${THEME.ink} text-5xl leading-[0.95] tracking-tight sm:text-6xl`}
+              className={`font-display ${THEME.ink} text-5xl leading-[0.95] tracking-tight sm:text-6xl`}
             >
               {project.title}
             </h2>
@@ -196,7 +183,7 @@ export default function ProjectCarousel({ projects }) {
 
             <Link
               href={project.href}
-              className={`${THEME.button} group mt-8 inline-flex items-center gap-2 px-5 py-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a3f2d]`}
+              className={`${THEME.button} group mt-8 inline-flex items-center gap-2 px-5 py-3 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brown)]`}
             >
               View project
               <Arrow className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />

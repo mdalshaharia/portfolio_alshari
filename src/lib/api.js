@@ -1,74 +1,87 @@
 // lib/api.js
-// The ONLY file that talks to your server. When you build the Express API, this is
-// the only place you may need to change (URLs, headers, response handling).
+// Browser-side admin API client. Calls this app's server routes (same origin),
+// which verify the httpOnly session cookie and attach the admin key server-side.
+// The admin key is therefore never exposed to the browser.
 //
-// ─────────────────────────────────────────────────────────────────────────────
-// EXPRESS CONTRACT
-// Every request carries the header  x-admin-key: <the key typed on the page>
-// (enable CORS for your Next.js origin and allow that header).
+// The server routes forward to the Express API:
+//   GET    /api/admin/projects?slug=&exclude=
+//   POST   /api/admin/projects
+//   PUT    /api/admin/projects/:id
+//   DELETE /api/admin/projects/:id
+//   POST   /api/admin/upload            (multipart: file, folder)
 //
-// GET  /api/admin/projects?slug=my-slug
-//      200 { available: true | false }
-//      401 { error }
-//
-// POST /api/admin/projects            JSON body = the final project (your schema)
-//      201 { project: { id, slug, title } }
-//      409 { error, errors: { slug: "This slug is already in use." } }
-//      422 { error, errors: { "<field path>": "message" } }   e.g. "title", "team.0.name"
-//      401 { error }
-//      The body has NO id / createdAt / updatedAt: the server adds those, and sets
-//      `order` when it arrives as null. Validate again on the server; never trust the browser.
-//
-// POST /api/admin/upload              multipart/form-data: file, folder
-//      201 { src }     (an absolute URL is best, e.g. https://cdn.example.com/x.jpg)
-//      4xx { error }   (JPG, PNG, WebP or AVIF, max 5 MB)
-// ─────────────────────────────────────────────────────────────────────────────
-
-const BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000").replace(/\/$/, "");
+// See src/app/api/admin/** and src/lib/admin-api.js.
 
 export const ENDPOINTS = {
-  projects: `${BASE}/api/admin/projects`,
-  upload: `${BASE}/api/admin/upload`,
+  projects: "/api/admin/projects",
+  upload: "/api/admin/upload",
 };
 
-const authHeaders = (adminKey) => ({ "x-admin-key": adminKey });
+const jsonOf = (res) => res.json().catch(() => ({}));
 
 // -> "available" | "taken" | "unauthorized" | "error"   (throws if the server is unreachable)
-export async function checkSlug(slug, adminKey, signal) {
-  const res = await fetch(`${ENDPOINTS.projects}?slug=${encodeURIComponent(slug)}`, {
-    headers: authHeaders(adminKey),
+export async function checkSlug(slug, signal, excludeId) {
+  const params = new URLSearchParams({ slug });
+  if (excludeId) params.set("exclude", excludeId);
+
+  const res = await fetch(`${ENDPOINTS.projects}?${params}`, {
+    credentials: "same-origin",
     signal,
   });
   if (res.status === 401) return "unauthorized";
   if (!res.ok) return "error";
-  const json = await res.json().catch(() => ({}));
+  const json = await jsonOf(res);
   return json.available ? "available" : "taken";
 }
 
 // -> { ok, status, json }   (throws if the server is unreachable)
-export async function createProject(payload, adminKey) {
+export async function createProject(payload) {
   const res = await fetch(ENDPOINTS.projects, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...authHeaders(adminKey) },
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  const json = await res.json().catch(() => ({}));
-  return { ok: res.ok, status: res.status, json };
+  return { ok: res.ok, status: res.status, json: await jsonOf(res) };
+}
+
+// -> { ok, status, json }   (throws if the server is unreachable)
+export async function updateProject(idOrSlug, payload) {
+  const res = await fetch(`${ENDPOINTS.projects}/${encodeURIComponent(idOrSlug)}`, {
+    method: "PUT",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  return { ok: res.ok, status: res.status, json: await jsonOf(res) };
+}
+
+// -> { ok, status, json }   (throws if the server is unreachable)
+export async function deleteProject(idOrSlug) {
+  const res = await fetch(`${ENDPOINTS.projects}/${encodeURIComponent(idOrSlug)}`, {
+    method: "DELETE",
+    credentials: "same-origin",
+  });
+  return { ok: res.ok, status: res.status, json: await jsonOf(res) };
 }
 
 // -> the image URL/path. Throws an Error whose message is safe to show to the user.
-export async function uploadImage(file, folder, adminKey) {
+export async function uploadImage(file, folder) {
   const body = new FormData();
   body.append("file", file);
   body.append("folder", folder);
 
   let res;
   try {
-    res = await fetch(ENDPOINTS.upload, { method: "POST", headers: authHeaders(adminKey), body });
+    res = await fetch(ENDPOINTS.upload, {
+      method: "POST",
+      credentials: "same-origin",
+      body,
+    });
   } catch {
     throw new Error("Can't reach the server.");
   }
-  const json = await res.json().catch(() => ({}));
+  const json = await jsonOf(res);
   if (!res.ok || !json.src) throw new Error(json.error || "Upload failed.");
   return json.src;
 }

@@ -8,6 +8,10 @@ import ProjectSidebar from "@/components/details/ProjectSidebar";
 import Gallery from "@/components/details/Gallery";
 import { Container } from "@/components/details/ui";
 
+// Project pages are generated from runtime slugs, so they block rather than
+// prerendering a static shell.
+export const instant = false;
+
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const project = await getProduct(slug);

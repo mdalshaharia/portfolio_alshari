@@ -159,7 +159,7 @@ export function ListEditor({
 const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const MAX_MB = 5;
 
-export function ImageField({ label, name, value, onChange, onBlur, error, hint, adminKey, folder }) {
+export function ImageField({ label, name, value, onChange, onBlur, error, hint, folder }) {
   const [state, setState] = useState({ uploading: false, message: "", broken: false });
   const fileRef = useRef(null);
 
@@ -167,11 +167,10 @@ export function ImageField({ label, name, value, onChange, onBlur, error, hint, 
     if (!file) return;
     if (!ALLOWED.includes(file.type)) return setState({ uploading: false, broken: false, message: "Use a JPG, PNG, WebP or AVIF image." });
     if (file.size > MAX_MB * 1024 * 1024) return setState({ uploading: false, broken: false, message: `Image must be ${MAX_MB} MB or smaller.` });
-    if (!adminKey) return setState({ uploading: false, broken: false, message: "Enter your admin key at the top first." });
 
     setState({ uploading: true, broken: false, message: "" });
     try {
-      onChange(await uploadImage(file, folder || "misc", adminKey));
+      onChange(await uploadImage(file, folder || "misc"));
       setState({ uploading: false, broken: false, message: "" });
     } catch (err) {
       setState({ uploading: false, broken: false, message: err.message || "Upload failed." });

@@ -3,9 +3,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-// import { navLinks, siteConfig, socialLinks } from "../data/siteData";
 import styles from "./Navbar.module.css";
-import { navLinks, siteConfig, socialLinks } from "@/data/siteData";
+import { about } from "@/data/aboutData";
+import AboutIntro from "../profile/AboutIntro";
+import FactsBar from "../profile/FactsBar";
+import Skills from "../profile/Skills";
+import Timeline from "../profile/Timeline";
+import ContactInfo from "../profile/ContactInfo";
+import AdminAccess from "../admin/AdminAccess";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
@@ -34,8 +39,7 @@ export default function Navbar() {
       {/* Top bar: logo + toggle */}
       <div className={styles.bar}>
         <Link href="/" className={styles.logo} onClick={close}>
-          <span className={styles.dot} />
-          {siteConfig.name}
+          About Me
         </Link>
 
         <button
@@ -51,56 +55,15 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Full-screen panel: links + your info */}
+      {/* Full-screen panel: profile */}
       <div id="site-menu" className={styles.panel}>
-        <div className="mx-auto grid min-h-full max-w-6xl gap-10 px-6 pb-10 pt-4 md:grid-cols-[1.2fr_1fr] md:gap-16 md:px-10 md:pt-10">
-          {/* Left: navigation */}
-          <nav aria-label="Main" className="flex flex-col justify-center">
-            <ul>
-              {navLinks.map((link, i) => (
-                <li key={link.label} className={styles.reveal} style={{ "--i": i }}>
-                  <Link href={link.href} className={styles.link} onClick={close}>
-                    <span className={styles.linkIndex}>0{i + 1}</span>
-                    <span className={styles.linkLabel}>{link.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Right: info & details */}
-          <div className="flex flex-col gap-10 md:justify-center">
-            <section className={styles.reveal} style={{ "--i": navLinks.length }}>
-              <p className={styles.eyebrow}>{siteConfig.role}</p>
-              <p className={styles.bio}>{siteConfig.bio}</p>
-            </section>
-
-            <section className={styles.reveal} style={{ "--i": navLinks.length + 1 }}>
-              <p className={styles.eyebrow}>Get in touch</p>
-              <a href={`mailto:${siteConfig.email}`} className={styles.email}>
-                {siteConfig.email}
-              </a>
-              <p className={styles.meta}>{siteConfig.location}</p>
-            </section>
-
-            <section className={styles.reveal} style={{ "--i": navLinks.length + 2 }}>
-              <p className={styles.eyebrow}>Elsewhere</p>
-              <ul className={styles.socials}>
-                {socialLinks.map((s) => (
-                  <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noopener noreferrer" className={styles.social}>
-                      {s.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <p className={`${styles.reveal} ${styles.status}`} style={{ "--i": navLinks.length + 3 }}>
-              <span className={styles.pulse} />
-              {siteConfig.availability}
-            </p>
-          </div>
+        <div className="min-h-full bg-[var(--cream)] text-[var(--brown)]">
+          <AboutIntro about={about} />
+          <FactsBar facts={about.facts} />
+          <Skills skills={about.skills} />
+          <Timeline experience={about.experience} education={about.education} />
+          <ContactInfo />
+          <AdminAccess onNavigate={close} />
         </div>
       </div>
     </header>

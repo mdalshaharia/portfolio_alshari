@@ -2,11 +2,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { checkSlug, createProject } from "../lib/api";
-import { emptyProject, slugify, validateProject, withDefaults } from "../lib/projectSchema";
+import { revalidateProjects } from "../lib/actions";
+import { checkSlug, createProject, updateProject } from "../lib/api";
+import { cleanProject, emptyProject, slugify, validateProject, withDefaults } from "../lib/projectSchema";
 
 const DRAFT_KEY = "admin:new-project:draft:v1";
-const ADMIN_KEY_STORE = "admin:key";
 
 /* ---------- tiny path helpers: "team.0.name" ---------- */
 
@@ -24,8 +24,7 @@ function setIn(obj, path, value) {
 }
 
 // Makes an old/partial saved draft safe to load
-function withShape(draft) {
-  const base = emptyProject();
+function withShape(draft, base = emptyProject()) {
   return {
     ...base,
     ...draft,
@@ -36,8 +35,31 @@ function withShape(draft) {
   };
 }
 
-export default function useProjectForm() {
-  const [values, setValues] = useState(emptyProject);
+// A project document -> the shape the form edits
+function fromProject(project) {
+  if (!project) return emptyProject();
+  const base = emptyProject();
+  const cleaned = cleanProject(project);
+  return {
+    ...base,
+    ...cleaned,
+    year: cleaned.year == null ? "" : String(cleaned.year),
+    stack: { ...base.stack, ...cleaned.stack },
+    cover: { ...base.cover, ...cleaned.cover },
+    links: { ...base.links, ...cleaned.links },
+    seo: { ...base.seo, ...cleaned.seo },
+  };
+}
+
+const projectIdOf = (project) => project?._id?.toString?.() || project?.id || project?.slug || "";
+
+export default function useProjectForm({ project = null } = {}) {
+  const editing = Boolean(project);
+  const projectId = projectIdOf(project);
+  const draftKey = editing ? `admin:edit-project:${projectId}:draft:v1` : DRAFT_KEY;
+
+  const [initialValues] = useState(() => fromProject(project));
+  const [values, setValues] = useState(initialValues);
   const [touched, setTouched] = useState({});
   const [showAll, setShowAll] = useState(false); // show every error after a submit attempt
   const [serverErrors, setServerErrors] = useState({});
@@ -46,70 +68,80 @@ export default function useProjectForm() {
   const [restored, setRestored] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
 
-  const [adminKey, setAdminKeyState] = useState("");
-  const [slugStatus, setSlugStatus] = useState("idle"); // idle | checking | available | taken | unauthorized | error
+  const [slugCheck, setSlugCheck] = useState({ key: "", status: "idle" }); // idle | checking | available | taken | unauthorized | error
 
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState(null); // { type: "error" | "success", message }
   const [created, setCreated] = useState(null);
+  const [saved, setSaved] = useState(null);
 
-  const slugEdited = useRef(false); // once you edit the slug by hand, the title stops overwriting it
-  const pristine = useRef(JSON.stringify(emptyProject()));
+  const [pristineJson, setPristineJson] = useState(() => JSON.stringify(initialValues));
+  const [originalSlug, setOriginalSlug] = useState(initialValues.slug);
+  const slugEdited = useRef(editing); // in edit mode the title never rewrites the URL on its own
+  const baseline = useRef(initialValues);
 
-  /* ---------- load draft + admin key once ---------- */
+  /* ---------- load draft once ---------- */
   useEffect(() => {
-    try {
-      const key = sessionStorage.getItem(ADMIN_KEY_STORE);
-      if (key) setAdminKeyState(key);
-
-      const saved = localStorage.getItem(DRAFT_KEY);
-      if (saved) {
-        const draft = withShape(JSON.parse(saved));
-        setValues(draft);
-        slugEdited.current = Boolean(draft.slug) && draft.slug !== slugify(draft.title);
-        if (JSON.stringify(draft) !== pristine.current) setRestored(true);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const stored = localStorage.getItem(draftKey);
+        if (stored) {
+          const draft = withShape(JSON.parse(stored), initialValues);
+          setValues(draft);
+          slugEdited.current = editing || (Boolean(draft.slug) && draft.slug !== slugify(draft.title));
+          if (JSON.stringify(draft) !== JSON.stringify(initialValues)) setRestored(true);
+        }
+      } catch {
+        /* storage unavailable: just start blank */
       }
-    } catch {
-      /* storage unavailable: just start blank */
-    }
-    setHydrated(true);
-  }, []);
+      setHydrated(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [draftKey, editing, initialValues]);
 
   /* ---------- autosave draft (debounced) ---------- */
   useEffect(() => {
-    if (!hydrated || created) return;
+    if (!hydrated || created || saved) return;
+    if (JSON.stringify(values) === pristineJson) return;
     const timer = setTimeout(() => {
       try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(values));
+        localStorage.setItem(draftKey, JSON.stringify(values));
         setSavedAt(Date.now());
       } catch {
         /* storage full or blocked */
       }
     }, 600);
     return () => clearTimeout(timer);
-  }, [values, hydrated, created]);
+  }, [values, hydrated, created, saved, draftKey, pristineJson]);
 
   /* ---------- live slug availability ---------- */
+  const slugValue = slugify(values.slug);
+  // While editing, the project's own slug is always available.
+  const slugCheckable = slugValue.length >= 2 && !(editing && slugValue === slugify(originalSlug));
+  const slugCheckKey = slugValue;
+  const slugStatus = slugCheckable ? (slugCheck.key === slugCheckKey ? slugCheck.status : "checking") : "idle";
+
   useEffect(() => {
-    const slug = slugify(values.slug);
-    if (!adminKey || slug.length < 2) {
-      setSlugStatus("idle");
-      return;
-    }
-    setSlugStatus("checking");
+    if (!slugCheckable) return;
+
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        setSlugStatus(await checkSlug(slug, adminKey, controller.signal));
+        const status = await checkSlug(slugValue, controller.signal, editing ? projectId : undefined);
+        setSlugCheck({ key: slugCheckKey, status });
       } catch (err) {
-        if (err.name !== "AbortError") setSlugStatus("error");
+        if (err.name !== "AbortError") setSlugCheck({ key: slugCheckKey, status: "error" });
       }
     }, 450);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [values.slug, adminKey]);
+  }, [slugValue, slugCheckable, slugCheckKey, editing, projectId]);
 
   /* ---------- editing ---------- */
   const update = useCallback((path, value) => {
@@ -131,17 +163,8 @@ export default function useProjectForm() {
     [errors, serverErrors, showAll, touched],
   );
 
-  const setAdminKey = useCallback((value) => {
-    setAdminKeyState(value);
-    try {
-      sessionStorage.setItem(ADMIN_KEY_STORE, value);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
   /* ---------- submit ---------- */
-  // Returns "ok" | "invalid" | "no-key" | "failed" so the UI can focus the right thing
+  // Returns "ok" | "invalid" | "failed" so the UI can focus the right thing
   const submit = useCallback(async () => {
     setShowAll(true);
 
@@ -150,11 +173,9 @@ export default function useProjectForm() {
       setStatus({ type: "error", message: "Please fix the highlighted fields." });
       return "invalid";
     }
-    if (!adminKey) {
-      setStatus({ type: "error", message: "Enter your admin key at the top to save." });
-      return "no-key";
-    }
-    if (slugStatus === "taken") {
+
+    const slugChanged = slugify(data.slug) !== slugify(originalSlug);
+    if (slugChanged && slugStatus === "taken") {
       setStatus({ type: "error", message: "That slug is already in use." });
       return "invalid";
     }
@@ -163,15 +184,40 @@ export default function useProjectForm() {
     setStatus(null);
     try {
       // Send the cleaned, final project: right types, empty rows removed, defaults filled in
-      const { ok, json } = await createProject(withDefaults(data), adminKey);
+      const payload = withDefaults(data);
+      const { ok, json } = editing
+        ? await updateProject(projectId, payload)
+        : await createProject(payload);
 
       if (ok) {
         try {
-          localStorage.removeItem(DRAFT_KEY);
+          localStorage.removeItem(draftKey);
         } catch {
           /* ignore */
         }
-        setCreated(json.project ?? { slug: data.slug, title: data.title });
+
+        // The cached pages are tagged "projects"; expire them so the edit is visible right away.
+        try {
+          await revalidateProjects();
+        } catch {
+          /* cache will refresh on its own */
+        }
+
+        if (editing) {
+          const next = json.project ? fromProject(json.project) : withDefaults(data);
+          setValues(next);
+          baseline.current = next;
+          setPristineJson(JSON.stringify(next));
+          setOriginalSlug(next.slug);
+          setRestored(false);
+          setSaved({
+            id: json.project?._id?.toString?.() ?? json.project?.id ?? projectId,
+            slug: next.slug,
+            title: next.title,
+          });
+        } else {
+          setCreated(json.project ?? { slug: data.slug, title: data.title });
+        }
         return "ok";
       }
 
@@ -179,39 +225,46 @@ export default function useProjectForm() {
       setStatus({ type: "error", message: json.error || "Something went wrong. Please try again." });
       return json.errors ? "invalid" : "failed";
     } catch {
-      setStatus({ type: "error", message: "Can't reach the server. Your draft is safe, try again." });
+      setStatus({ type: "error", message: "Can't reach the server. Your changes are safe, try again." });
       return "failed";
     } finally {
       setSubmitting(false);
     }
-  }, [values, adminKey, slugStatus]);
+  }, [values, slugStatus, editing, projectId, draftKey, originalSlug]);
 
   /* ---------- reset ---------- */
   const reset = useCallback(() => {
-    setValues(emptyProject());
+    const base = editing ? baseline.current : emptyProject();
+    setValues(base);
     setTouched({});
     setShowAll(false);
     setServerErrors({});
     setStatus(null);
     setCreated(null);
+    setSaved(null);
     setRestored(false);
-    slugEdited.current = false;
+    setPristineJson(JSON.stringify(base));
+    setOriginalSlug(base.slug);
+    slugEdited.current = editing;
     try {
-      localStorage.removeItem(DRAFT_KEY);
+      localStorage.removeItem(draftKey);
     } catch {
       /* ignore */
     }
+  }, [editing, draftKey]);
+
+  const dismissSaved = useCallback(() => {
+    setSaved(null);
+    setStatus(null);
   }, []);
 
-  const dirty = JSON.stringify(values) !== pristine.current;
+  const dirty = JSON.stringify(values) !== pristineJson;
 
   return {
     values,
     update,
     touch,
     error,
-    adminKey,
-    setAdminKey,
     slugStatus,
     submitting,
     submit,
@@ -221,5 +274,7 @@ export default function useProjectForm() {
     dirty,
     status,
     created,
+    saved,
+    dismissSaved,
   };
 }

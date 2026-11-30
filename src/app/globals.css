@@ -14,6 +14,7 @@
 
 html {
   background: var(--cream);
+  scroll-behavior: smooth;
 }
 
 body {
@@ -70,6 +71,10 @@ body:has(header[data-open="true"]) .ring {
 
 /* Respect users who prefer reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .fade-up,
   .ring {
     animation: none;

@@ -14,12 +14,13 @@ const SLUG_HINTS = {
   idle: "Auto-filled from the title. Edit it if you like.",
   checking: "Checking availability…",
   available: "✓ Available",
-  unauthorized: "Check your admin key to verify availability.",
+  unauthorized: "Your admin session expired. Sign in again.",
   error: "Couldn't check availability right now.",
 };
 
-export default function ProjectForm() {
-  const form = useProjectForm();
+export default function ProjectForm({ project = null }) {
+  const editing = Boolean(project);
+  const form = useProjectForm({ project });
   const { values, update, touch, error } = form;
 
   // bind("team.0.name") -> { name, value, onChange, onBlur, error }
@@ -35,7 +36,6 @@ export default function ProjectForm() {
     e?.preventDefault();
     const result = await form.submit();
 
-    if (result === "no-key") document.getElementById("admin-key")?.focus();
     if (result === "invalid") {
       // wait for the errors to render, then jump to the first one
       requestAnimationFrame(() =>
@@ -65,29 +65,39 @@ export default function ProjectForm() {
   }, []);
 
   /* ---------- success screen ---------- */
-  if (form.created) {
+  const savedProject = form.saved ?? form.created;
+  if (savedProject) {
+    const justSaved = Boolean(form.saved);
     return (
       <div className="mx-auto grid min-h-[80vh] max-w-full place-items-center px-6 pt-24 text-center">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--brown-soft)]">Project created</p>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--brown-soft)]">
+            {justSaved ? "Project updated" : "Project created"}
+          </p>
           <h1 className="font-display mt-3 text-[clamp(2.75rem,8vw,5rem)] leading-[0.95] tracking-[-0.04em]">
-            {form.created.title}
+            {savedProject.title}
           </h1>
           <p className="mt-4 text-[14px] text-[var(--brown-soft)]">
-            {form.created.id && (
+            {savedProject.id && (
               <>
-                <span className="text-[var(--brown)]">{form.created.id}</span> ·{" "}
+                <span className="text-[var(--brown)]">{savedProject.id}</span> ·{" "}
               </>
             )}
-            /projects/{form.created.slug}
+            /projects/{savedProject.slug}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href={`/projects/${form.created.slug}`} className={btn.primary}>
+            <Link href={`/projects/${savedProject.slug}`} className={btn.primary}>
               View project
             </Link>
-            <button type="button" onClick={form.reset} className={btn.ghost}>
-              Add another
-            </button>
+            {justSaved ? (
+              <button type="button" onClick={form.dismissSaved} className={btn.ghost}>
+                Keep editing
+              </button>
+            ) : (
+              <button type="button" onClick={form.reset} className={btn.ghost}>
+                Add another
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -100,32 +110,30 @@ export default function ProjectForm() {
     ? { text: form.status.message, tone: form.status.type }
     : form.dirty && form.savedAt
       ? { text: "Draft autosaved on this device", tone: "muted" }
-      : { text: "Changes are autosaved as a draft", tone: "muted" };
+      : form.dirty
+        ? { text: "Unsaved changes", tone: "muted" }
+        : editing
+          ? { text: "No unsaved changes", tone: "muted" }
+          : { text: "Changes are autosaved as a draft", tone: "muted" };
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-32 pt-24 sm:px-6 lg:px-10">
       {/* Header */}
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-6">
+      <header className="mb-8">
         <div>
           <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--brown-soft)]">Admin</p>
           <h1 className="font-display mt-2 text-[clamp(2.75rem,6vw,4.5rem)] leading-[0.95] tracking-[-0.04em]">
-            Add project
+            {editing ? "Edit project" : "Add project"}
           </h1>
-        </div>
-
-        <div className="w-full sm:w-72">
-          <label htmlFor="admin-key" className="mb-1.5 block text-[12px] font-medium">
-            Admin key
-          </label>
-          <input
-            id="admin-key"
-            type="password"
-            autoComplete="off"
-            value={form.adminKey}
-            onChange={(e) => form.setAdminKey(e.target.value)}
-            placeholder="Needed to save and upload"
-            className="w-full rounded-[4px] border border-[var(--line)] bg-white/70 px-3 py-2 text-[14px] outline-none transition-colors placeholder:text-[#a39a88] focus:border-[var(--brown)]"
-          />
+          {editing && (
+            <p className="mt-2 text-[14px] text-[var(--brown-soft)]">
+              {values.title}
+              <span className="mx-2 opacity-40">·</span>
+              <Link href={`/projects/${values.slug}`} className="underline underline-offset-4 hover:text-[var(--brown)]">
+                View live
+              </Link>
+            </p>
+          )}
         </div>
       </header>
 
@@ -134,9 +142,9 @@ export default function ProjectForm() {
           role="status"
           className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-[var(--line)] bg-[var(--cream-light)] px-4 py-3 text-[13px]"
         >
-          <span>We restored your unsaved draft.</span>
+          <span>{editing ? "We restored your unsaved changes." : "We restored your unsaved draft."}</span>
           <button type="button" onClick={form.reset} className={btn.small}>
-            Start fresh
+            {editing ? "Discard changes" : "Start fresh"}
           </button>
         </div>
       )}
@@ -149,7 +157,11 @@ export default function ProjectForm() {
               label="Slug"
               required
               prefix="/projects/"
-              hint={SLUG_HINTS[form.slugStatus] ?? SLUG_HINTS.idle}
+              hint={
+                editing && form.slugStatus === "idle"
+                  ? "This is the project URL. Changing it will change the link."
+                  : (SLUG_HINTS[form.slugStatus] ?? SLUG_HINTS.idle)
+              }
               {...bind("slug")}
               error={slugError}
               onChange={(v) => update("slug", v.toLowerCase().replace(/[^a-z0-9-]+/g, "-"))}
@@ -179,20 +191,7 @@ export default function ProjectForm() {
               <Select label="Category" required options={CATEGORIES} {...bind("category")} />
               <Select label="Status" options={STATUSES} {...bind("status")} />
             </Row>
-            <Row>
-              <TextInput label="Client" placeholder="CESPA, GSTU" {...bind("client")} />
-              <TextInput label="Duration" placeholder="3 months" {...bind("duration")} />
-            </Row>
-            <Row>
-              <TextInput label="Year" required type="number" inputMode="numeric" {...bind("year")} />
-              <TextInput
-                label="Order"
-                type="number"
-                inputMode="numeric"
-                hint="Position on the portfolio page. Leave blank to add it last."
-                {...bind("order")}
-              />
-            </Row>
+            <TextInput label="Year" required type="number" inputMode="numeric" {...bind("year")} />
             <Toggle
               name="featured"
               label="Featured"
@@ -233,42 +232,8 @@ export default function ProjectForm() {
             </div>
           </Section>
 
-          <Section title="Story" description="The case study content.">
-            <TextArea label="Overview" rows={3} placeholder="What the project is and who it is for." {...bind("overview")} />
-            <Row>
-              <TextArea label="Problem" rows={4} placeholder="The need this project addressed." {...bind("problem")} />
-              <TextArea label="Solution" rows={4} placeholder="How you approached and solved it." {...bind("solution")} />
-            </Row>
-            <ListEditor
-              label="Key features"
-              items={values.features}
-              onChange={(v) => update("features", v)}
-              makeItem={() => ""}
-              addLabel="Add feature"
-              emptyText="No features yet."
-              renderRow={(_, i) => (
-                <TextInput label={`Feature ${i + 1}`} hideLabel placeholder="Event listings" {...bind(`features.${i}`)} />
-              )}
-            />
-            <ListEditor
-              label="Results"
-              description="Numbers or outcomes worth showing."
-              items={values.results}
-              onChange={(v) => update("results", v)}
-              makeItem={() => ({ label: "", value: "" })}
-              addLabel="Add result"
-              emptyText="No results yet."
-              renderRow={(_, i) => (
-                <Row>
-                  <TextInput label="Label" placeholder="Page load time" {...bind(`results.${i}.label`)} />
-                  <TextInput label="Value" placeholder="< 2s" {...bind(`results.${i}.value`)} />
-                </Row>
-              )}
-            />
-          </Section>
-
           <Section title="Media" description="Upload an image or paste a path/URL. JPG, PNG, WebP or AVIF, up to 5 MB.">
-            <ImageField label="Cover image" folder={values.slug} adminKey={form.adminKey} {...bind("cover.src")} />
+            <ImageField label="Cover image" folder={values.slug} {...bind("cover.src")} />
             <TextInput label="Cover alt text" placeholder="CESPA homepage on desktop" {...bind("cover.alt")} />
             <ListEditor
               label="Gallery"
@@ -279,12 +244,7 @@ export default function ProjectForm() {
               emptyText="No gallery images yet."
               renderRow={(_, i) => (
                 <div className="grid gap-3">
-                  <ImageField
-                    label="Image"
-                    folder={values.slug}
-                    adminKey={form.adminKey}
-                    {...bind(`gallery.${i}.src`)}
-                  />
+                  <ImageField label="Image" folder={values.slug} {...bind(`gallery.${i}.src`)} />
                   <Row>
                     <TextInput label="Alt text" placeholder="Events page" {...bind(`gallery.${i}.alt`)} />
                     <TextInput label="Caption" placeholder="Events" {...bind(`gallery.${i}.caption`)} />
@@ -301,12 +261,6 @@ export default function ProjectForm() {
               type="url"
               placeholder="https://github.com/username/repo"
               {...bind("links.repo")}
-            />
-            <TextInput
-              label="Case study page"
-              placeholder={`/projects/${values.slug || "your-slug"}`}
-              hint="Leave blank to use the default."
-              {...bind("links.caseStudy")}
             />
           </Section>
 
@@ -361,13 +315,17 @@ export default function ProjectForm() {
               type="button"
               className={btn.ghost}
               disabled={!form.dirty || form.submitting}
-              onClick={() => window.confirm("Clear the whole form and the saved draft?") && form.reset()}
+              onClick={() =>
+                window.confirm(
+                  editing ? "Discard your unsaved changes?" : "Clear the whole form and the saved draft?",
+                ) && form.reset()
+              }
             >
               Reset
             </button>
             <button type="submit" form="project-form" className={btn.primary} disabled={form.submitting}>
               {form.submitting && <Spinner />}
-              {form.submitting ? "Saving…" : "Save project"}
+              {form.submitting ? "Saving…" : editing ? "Save changes" : "Save project"}
               {!form.submitting && <kbd className="hidden text-[11px] font-normal opacity-60 sm:inline">Ctrl S</kbd>}
             </button>
           </div>

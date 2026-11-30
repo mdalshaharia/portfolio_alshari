@@ -1,6 +1,7 @@
 // components/project/ProjectHeader.jsx
 import Link from "next/link";
 import SafeImage from "./SafeImage";
+import AdminEditLink from "@/components/admin/AdminEditLink";
 import { Container, Eyebrow, Pill, StatusBadge } from "./ui";
 
 const btnPrimary =
@@ -15,12 +16,15 @@ export default function ProjectHeader({ project }) {
   return (
     <header className="pt-28 sm:pt-32">
       <Container>
-        <Link
-          href="/#work"
-          className="inline-flex text-[12px] text-[var(--brown-soft)] transition-colors hover:text-[var(--brown)]"
-        >
-          ← All projects
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/projects"
+            className="inline-flex text-[12px] text-[var(--brown-soft)] transition-colors hover:text-[var(--brown)]"
+          >
+            ← All projects
+          </Link>
+          <AdminEditLink slug={project.slug} />
+        </div>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-end lg:gap-14">
           <div>
