@@ -12,7 +12,7 @@ function Column({ title, items }) {
           <li key={`${item.period}-${item.title}`} className="relative pb-8 pl-6 last:pb-0">
             <span
               aria-hidden="true"
-              className="absolute -left-[4.5px] top-[7px] h-2 w-2 rounded-full bg-[var(--brown)]"
+              className="absolute -left-[4.5px] top-[7px] h-2 w-2 rounded-full bg-[#D6307F]"
             />
             <p className="text-[12px] tabular-nums text-[var(--brown-soft)]">{item.period}</p>
             <h3 className="font-display mt-1 text-[26px] leading-[1.05] tracking-[-0.02em]">{item.title}</h3>

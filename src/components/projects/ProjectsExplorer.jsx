@@ -57,7 +57,7 @@ export default function ProjectsExplorer({ projects }) {
           className="rounded-b-[6px] border border-t-0 border-[var(--line)] bg-[var(--cream-light)] p-4 sm:p-6"
         >
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p aria-live="polite" className="text-[12px] text-[var(--brown-soft)]">
+            <p aria-live="polite" className="text-[13px] text-[var(--brown-soft)]">
               {f.total === 0
                 ? "No projects found"
                 : `Showing ${f.showingFrom}–${f.showingTo} of ${f.total} project${f.total === 1 ? "" : "s"}`}
@@ -88,13 +88,13 @@ export default function ProjectsExplorer({ projects }) {
               <p className="font-display text-[clamp(1.75rem,4vw,2.5rem)] leading-none tracking-[-0.02em]">
                 Nothing matches that
               </p>
-              <p className="mt-3 max-w-sm text-[13px] text-[var(--brown-soft)]">
+              <p className="mt-3 max-w-sm text-[15px] text-[var(--brown-soft)]">
                 Try a different word, or look at another category.
               </p>
               <button
                 type="button"
                 onClick={f.clear}
-                className="mt-6 rounded-[3px] bg-[var(--brown)] px-5 py-2.5 text-[13px] font-semibold text-[var(--cream-light)] transition-colors hover:bg-[#3a3123]"
+                className="mt-6 rounded-[3px] bg-[#D6307F] px-5 py-2.5 text-[13px] font-semibold text-[#FFF7EE] shadow-[0_8px_24px_-12px_rgba(214,48,127,0.65)] transition-colors hover:bg-[#B02669]"
               >
                 Show all projects
               </button>

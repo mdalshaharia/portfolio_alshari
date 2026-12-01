@@ -1,0 +1,22 @@
+/**
+* @license
+*
+* Font Family: Rowan
+* Designed by: Inga Plönnigs
+* URL: https://www.fontshare.com/fonts/rowan
+* © 2026 Indian Type Foundry
+*
+* Rowan Regular 
+
+*
+*/
+@font-face {
+  font-family: 'Rowan-Regular';
+  src: url('../fonts/Rowan-Regular.woff2') format('woff2'),
+       url('../fonts/Rowan-Regular.woff') format('woff'),
+       url('../fonts/Rowan-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  font-style: normal;
+}
+

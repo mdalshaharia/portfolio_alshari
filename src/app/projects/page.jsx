@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getproducts } from "../../hooks/fetchProduct";
 import { Container, Eyebrow } from "../../components/details/ui";
 import ProjectsExplorer from "../../components/projects/ProjectsExplorer";
+import ThemeScope from "../../components/utils/ThemeScope";
 
 export const metadata = {
   title: "Projects | alshari",
@@ -26,23 +27,25 @@ export default async function ProjectsPage() {
   const projects = await getproducts({ limit: EXPLORER_LIMIT });
 
   return (
-    <main>
-      <Container className="pb-24 pt-28 sm:pt-32">
-        <Eyebrow>Selected work</Eyebrow>
-        <h1 className="font-display mt-4 text-[clamp(3.5rem,10vw,8rem)] leading-[0.9] tracking-[-0.045em] text-[var(--brown)]">
-          Projects
-        </h1>
-        <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[var(--brown-soft)]">
-          Websites, web apps and dashboards, designed and built with care. Search or pick a category to find what
-          you&apos;re looking for.
-        </p>
+    <ThemeScope>
+      <main>
+        <Container className="pb-24 pt-28 sm:pt-32">
+          <Eyebrow>Selected work</Eyebrow>
+          <h1 className="font-display mt-4 text-[clamp(3.5rem,10vw,8rem)] leading-[0.92] tracking-[-0.03em] text-[var(--brown)]">
+            Projects
+          </h1>
+          <p className="mt-5 max-w-xl text-[16px] leading-relaxed text-[var(--brown-soft)]">
+            Websites, web apps and dashboards, designed and built with care. Search or pick a category to find what
+            you&apos;re looking for.
+          </p>
 
-        <div className="mt-10">
-          <Suspense fallback={<ExplorerSkeleton />}>
-            <ProjectsExplorer projects={projects} />
-          </Suspense>
-        </div>
-      </Container>
-    </main>
+          <div className="mt-10">
+            <Suspense fallback={<ExplorerSkeleton />}>
+              <ProjectsExplorer projects={projects} />
+            </Suspense>
+          </div>
+        </Container>
+      </main>
+    </ThemeScope>
   );
 }

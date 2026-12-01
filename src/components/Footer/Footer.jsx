@@ -8,6 +8,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 // import { siteConfig, socialLinks } from "../data/siteData";
 
+const YEAR = 2026;
+
 /* ---------- Social icons (add more by label, lowercase) ---------- */
 
 const ICONS = {
@@ -69,8 +71,24 @@ export default function Footer() {
 
   return (
     <footer id="contact" className="scroll-mt-24 mt-auto border-t border-[var(--line)]">
-      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-10">
-        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-10">
+        {/* Closing call to action */}
+        <div className="flex flex-col gap-6 pb-10 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[12px] uppercase tracking-[0.2em] text-[var(--brown-soft)]">Let&apos;s work together</p>
+            <h2 className="font-display mt-2 text-[clamp(1.75rem,3vw,2.5rem)] leading-[1.05] tracking-[-0.02em] text-[var(--brown)]">
+              Have a project in mind?
+            </h2>
+          </div>
+          <a
+            href={`mailto:${siteConfig.email}`}
+            className="inline-flex w-fit items-center gap-2 rounded-[3px] bg-[#D6307F] px-6 py-3 text-[14px] font-semibold text-[#FFF7EE] shadow-[0_8px_24px_-12px_rgba(214,48,127,0.65)] transition-colors hover:bg-[#B02669]"
+          >
+            Start a project ↗
+          </a>
+        </div>
+
+        <div className="flex flex-col gap-8 border-t border-[var(--line)] pt-8 md:flex-row md:items-center md:justify-between">
 
           {/* Social links */}
           <ul className="flex flex-wrap items-center gap-2">
@@ -96,7 +114,7 @@ export default function Footer() {
               <li>
                 <a
                   href={telHref(siteConfig.phone)}
-                  className="inline-flex items-center gap-2 text-[13px] text-[var(--brown)] transition-colors hover:text-[var(--brown-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brown)]"
+                  className="inline-flex items-center gap-2 text-[14px] text-[var(--brown)] transition-colors hover:text-[var(--brown-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brown)]"
                 >
                   <PhoneIcon />
                   {siteConfig.phone}
@@ -106,7 +124,7 @@ export default function Footer() {
             <li>
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="inline-flex items-center gap-2 text-[13px] text-[var(--brown)] transition-colors hover:text-[var(--brown-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brown)]"
+                className="inline-flex items-center gap-2 text-[14px] text-[var(--brown)] transition-colors hover:text-[var(--brown-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brown)]"
               >
                 <MailIcon />
                 {siteConfig.email}
@@ -114,6 +132,10 @@ export default function Footer() {
             </li>
           </ul>
         </div>
+
+        <p className="mt-8 border-t border-[var(--line)] pt-6 text-[12px] text-[var(--brown-soft)]">
+          © {YEAR} {siteConfig.name}. All rights reserved.
+        </p>
       </div>
     </footer>
   );

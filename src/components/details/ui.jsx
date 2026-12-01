@@ -7,7 +7,7 @@ export function Container({ children, className = "" }) {
 
 export function Eyebrow({ children, className = "" }) {
   return (
-    <p className={`text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--brown-soft)] ${className}`}>
+    <p className={`text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--brown-soft)] ${className}`}>
       {children}
     </p>
   );
@@ -17,7 +17,7 @@ export function SectionTitle({ eyebrow, id, children }) {
   return (
     <div>
       <Eyebrow>{eyebrow}</Eyebrow>
-      <h2 id={id} className="font-display mt-2 text-[clamp(1.9rem,3.5vw,2.75rem)] leading-none tracking-[-0.03em]">
+      <h2 id={id} className="font-display mt-2 text-[clamp(1.9rem,3.5vw,2.75rem)] leading-[1.02] tracking-[-0.02em]">
         {children}
       </h2>
     </div>
@@ -27,14 +27,14 @@ export function SectionTitle({ eyebrow, id, children }) {
 const STATUS_COLORS = {
   Live: "#4f7a3a",
   "In progress": "#b8862b",
-  Planned: "#8f8574",
-  Archived: "#a39a88",
+  Planned: "#3F5448",
+  Archived: "#9AA89F",
 };
 
 export function StatusBadge({ status }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--cream-light)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--brown)]">
-      <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATUS_COLORS[status] ?? "#8f8574" }} />
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: STATUS_COLORS[status] ?? "#3F5448" }} />
       {status}
     </span>
   );

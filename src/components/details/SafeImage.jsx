@@ -19,7 +19,7 @@ export default function SafeImage({ src, alt, label, fit = "cover", priority = f
       <div
         role="img"
         aria-label={alt}
-        className={`grid h-full w-full place-items-center bg-[#c9b596] px-4 text-center text-[#6b5d44] ${className}`}
+        className={`grid h-full w-full place-items-center bg-[#E4DCC8] px-4 text-center text-[#3F5448] ${className}`}
       >
         <span className="font-display text-[clamp(1.25rem,3vw,2rem)] opacity-70">{label}</span>
       </div>

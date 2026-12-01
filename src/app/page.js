@@ -8,10 +8,11 @@ import Services from "@/components/profile/Services";
 import ProjectShowcase from "@/components/ProjectShowcase/ProjectShowcase";
 import Reveal from "@/components/utils/Reveal";
 import { about } from "@/data/aboutData";
+import ThemeScope from "@/components/utils/ThemeScope";
 
 export default function HomePage() {
   return (
-    <>
+    <ThemeScope>
       <Navbar />
       <main>
         <Hero />
@@ -24,6 +25,6 @@ export default function HomePage() {
         <Objectives />
       </main>
       <Footer />
-    </>
+    </ThemeScope>
   );
 }

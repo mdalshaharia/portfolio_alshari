@@ -10,7 +10,8 @@
 //   DELETE /api/admin/projects/:id
 //   POST   /api/admin/upload            (multipart: file, folder)
 //
-// See src/app/api/admin/** and src/lib/admin-api.js.
+// Uploads are stored by this app under public/images/<folder>/ and served from
+// the same origin. See src/app/api/admin/** and src/lib/admin-api.js.
 
 export const ENDPOINTS = {
   projects: "/api/admin/projects",

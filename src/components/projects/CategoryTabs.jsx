@@ -11,7 +11,7 @@ export const tabId = (label) => `tab-${String(label).toLowerCase().replace(/[^a-
 // Faint diagonal stripes behind the tabs
 const STRIPES = {
   backgroundImage:
-    "repeating-linear-gradient(135deg, transparent 0 7px, rgba(74,63,46,0.05) 7px 8px)",
+    "repeating-linear-gradient(135deg, transparent 0 7px, rgba(30,58,43,0.05) 7px 8px)",
 };
 
 export default function CategoryTabs({ tabs, active, onChange, panelId }) {

@@ -4,7 +4,7 @@ import SafeImage from "../details/SafeImage";
 import { Container, Eyebrow, Pill, StatusBadge } from "../details/ui";
 
 const btnPrimary =
-  "inline-flex items-center gap-2 rounded-[3px] bg-[var(--brown)] px-5 py-2.5 text-[13px] font-semibold text-[var(--cream-light)] transition-colors hover:bg-[#3a3123]";
+  "inline-flex items-center gap-2 rounded-[3px] bg-[#D6307F] px-5 py-2.5 text-[13px] font-semibold text-[#FFF7EE] shadow-[0_8px_24px_-12px_rgba(214,48,127,0.65)] transition-colors hover:bg-[#B02669]";
 const btnGhost =
   "inline-flex items-center gap-2 rounded-[3px] border border-[var(--line)] px-5 py-2.5 text-[13px] text-[var(--brown)] transition-colors hover:border-[var(--brown)]";
 
@@ -72,7 +72,7 @@ export function ProjectCover({ project }) {
   const { title, cover } = project;
   return (
     <Container className="mt-10">
-      <div className="aspect-[16/9] overflow-hidden rounded-[6px] border border-[var(--line)] bg-[#c9b596]">
+      <div className="aspect-[16/9] overflow-hidden rounded-[6px] border border-[var(--line)] bg-[#E4DCC8]">
         <SafeImage src={cover?.src} alt={cover?.alt || `${title} preview`} label={title} priority />
       </div>
     </Container>

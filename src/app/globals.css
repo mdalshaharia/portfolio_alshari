@@ -65,8 +65,8 @@ body:has(header[data-open="true"]) .ring {
 
 /* Display serif used for big headings (set up in app/layout.js) */
 .font-display {
-  font-family: var(--font-serif), Georgia, serif;
-  font-weight: 400;
+  font-family: var(--font-display, var(--font-serif)), Georgia, serif;
+  font-weight: var(--font-display-weight, 400);
 }
 
 /* Respect users who prefer reduced motion */

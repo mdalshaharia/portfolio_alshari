@@ -5,9 +5,9 @@ import AdminEditLink from "@/components/admin/AdminEditLink";
 import { Container, Eyebrow, Pill, StatusBadge } from "./ui";
 
 const btnPrimary =
-  "inline-flex items-center gap-2 rounded-[3px] bg-[var(--brown)] px-5 py-2.5 text-[13px] font-semibold text-[var(--cream-light)] transition-colors hover:bg-[#3a3123]";
+  "inline-flex items-center gap-2 rounded-[3px] bg-[#D6307F] px-6 py-3 text-[14px] font-semibold text-[#FFF7EE] shadow-[0_8px_24px_-12px_rgba(214,48,127,0.65)] transition-colors hover:bg-[#B02669]";
 const btnGhost =
-  "inline-flex items-center gap-2 rounded-[3px] border border-[var(--line)] px-5 py-2.5 text-[13px] text-[var(--brown)] transition-colors hover:border-[var(--brown)]";
+  "inline-flex items-center gap-2 rounded-[3px] border border-[var(--brown)] px-6 py-3 text-[14px] font-medium text-[var(--brown)] transition-colors hover:bg-[var(--brown)] hover:text-[var(--cream)]";
 
 export default function ProjectHeader({ project }) {
   const { title, tagline, summary, category, year, status, featured } = project;
@@ -36,7 +36,7 @@ export default function ProjectHeader({ project }) {
               {status && <StatusBadge status={status} />}
               {featured && <Pill>Featured</Pill>}
             </div>
-            <h1 className="font-display mt-5 text-[clamp(3rem,9vw,8rem)] leading-[0.9] tracking-[-0.045em] text-[var(--brown)]">
+            <h1 className="font-display mt-5 text-[clamp(3rem,9vw,8rem)] leading-[0.92] tracking-[-0.03em] text-[var(--brown)]">
               {title}
             </h1>
             {tagline && (
@@ -77,7 +77,7 @@ export function ProjectCover({ project }) {
   const { title, cover } = project;
   return (
     <Container className="mt-10">
-      <div className="aspect-[16/9] overflow-hidden rounded-[6px] border border-[var(--line)] bg-[#c9b596]">
+      <div className="aspect-[16/9] overflow-hidden rounded-[6px] border border-[var(--line)] bg-[#E4DCC8]">
         <SafeImage src={cover?.src} alt={cover?.alt || `${title} preview`} label={title} priority />
       </div>
     </Container>

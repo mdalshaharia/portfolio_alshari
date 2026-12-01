@@ -62,7 +62,7 @@ export default function Gallery({ images = [], title = "Project" }) {
                 aria-label={`Open image: ${image.caption || image.alt}`}
                 className="group block w-full text-left"
               >
-                <div className="aspect-[4/3] overflow-hidden rounded-[6px] border border-[var(--line)] bg-[#c9b596]">
+                <div className="aspect-[4/3] overflow-hidden rounded-[6px] border border-[var(--line)] bg-[#E4DCC8]">
                   <SafeImage
                     src={image.src}
                     alt={image.alt}

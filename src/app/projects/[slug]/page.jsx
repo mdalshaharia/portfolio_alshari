@@ -7,6 +7,7 @@ import GlanceBar from "@/components/details/GlanceBar";
 import ProjectSidebar from "@/components/details/ProjectSidebar";
 import Gallery from "@/components/details/Gallery";
 import { Container } from "@/components/details/ui";
+import ThemeScope from "@/components/utils/ThemeScope";
 
 // Project pages are generated from runtime slugs, so they block rather than
 // prerendering a static shell.
@@ -39,16 +40,18 @@ export default async function ProjectPage({ params }) {
   if (!project) notFound();
 
   return (
-    <main>
-      <ProjectHeader project={project} />
-      <Container className="mt-12">
-        <ProjectSidebar project={project} />
-      </Container>
-      {/* <GlanceBar project={project} /> */}
-      <ProjectCover project={project} />
+    <ThemeScope>
+      <main>
+        <ProjectHeader project={project} />
+        <Container className="mt-12">
+          <ProjectSidebar project={project} />
+        </Container>
+        {/* <GlanceBar project={project} /> */}
+        <ProjectCover project={project} />
 
 
-      <Gallery images={project.gallery ?? []} title={project.title} />
-    </main>
+        <Gallery images={project.gallery ?? []} title={project.title} />
+      </main>
+    </ThemeScope>
   );
 }

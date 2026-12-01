@@ -8,7 +8,7 @@ const SearchBar = forwardRef(function SearchBar({ value, onChange, onClear }, re
     <form
       role="search"
       onSubmit={(e) => e.preventDefault()}
-      className="flex w-full max-w-[620px] items-center gap-2 rounded-[4px] border border-[var(--line)] bg-[var(--cream-light)] px-3 py-1.5 shadow-[0_1px_2px_rgba(74,63,46,0.06)] transition-colors focus-within:border-[var(--brown)]"
+      className="flex w-full max-w-[620px] items-center gap-2 rounded-[4px] border border-[var(--line)] bg-[var(--cream-light)] px-3 py-1.5 shadow-[0_1px_2px_rgba(30,58,43,0.06)] transition-colors focus-within:border-[var(--brown)]"
     >
       <svg
         aria-hidden="true"
@@ -36,7 +36,7 @@ const SearchBar = forwardRef(function SearchBar({ value, onChange, onClear }, re
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => e.key === "Escape" && onClear()}
         placeholder="Search by name, technology or topic"
-        className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[14px] text-[var(--brown)] outline-none placeholder:text-[#8f8574]"
+        className="min-w-0 flex-1 bg-transparent px-1 py-2 text-[15px] text-[var(--brown)] outline-none placeholder:text-[#6B7A70]"
       />
 
       {value ? (

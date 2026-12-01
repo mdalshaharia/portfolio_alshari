@@ -11,12 +11,12 @@ const FADE_MS = 200;
 const THEME = {
   bg: "bg-[var(--cream)]",
   ink: "text-[var(--brown)]",
-  text: "text-[var(--brown-soft)]",
-  accent: "text-[var(--brown-soft)]",
+  text: "text-[#3F5448]",
+  accent: "text-[#3F5448]",
   line: "border-[var(--line)]",
-  panel: "bg-[#c9b596]",
+  panel: "bg-[#E4DCC8]",
   panelLine: "border-[var(--line)]",
-  button: "bg-[var(--brown)] text-[var(--cream-light)] hover:bg-[#3a3123]",
+  button: "bg-[#D6307F] text-[#FFF7EE] hover:bg-[#B02669]",
 };
 
 const pad = (n) => String(n).padStart(2, "0");
@@ -60,7 +60,7 @@ function Cover({ image, priority }) {
       <img
         src={image.src}
         alt={image.alt || ""}
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
         loading={priority ? "eager" : "lazy"}
       />
     );
@@ -72,7 +72,7 @@ function Cover({ image, priority }) {
       alt={image.alt || ""}
       fill
       sizes="(min-width: 1024px) 58vw, 100vw"
-      className="object-cover"
+      className="object-contain"
       priority={priority}
     />
   );
@@ -123,7 +123,7 @@ export default function ProjectCarousel({ projects }) {
         <div className="flex min-h-[22rem] flex-col justify-between lg:min-h-[34rem]">
           {/* Top bar: label + counter + controls */}
           <div className="flex items-center justify-between">
-            <p className={`${THEME.accent} text-[10px] uppercase tracking-[0.2em]`}>
+            <p className={`${THEME.accent} text-[11px] uppercase tracking-[0.2em]`}>
               {SECTION_LABEL}
             </p>
 
@@ -157,27 +157,27 @@ export default function ProjectCarousel({ projects }) {
           {/* Project details */}
           <div aria-live="polite" className={fade}>
             <h2
-              className={`font-display ${THEME.ink} text-5xl leading-[0.95] tracking-tight sm:text-6xl`}
+              className={`font-display ${THEME.ink} text-5xl leading-[0.98] tracking-[-0.02em] sm:text-6xl`}
             >
               {project.title}
             </h2>
 
-            <p className={`${THEME.text} mt-6 max-w-sm text-[13px] leading-relaxed`}>
+            <p className={`${THEME.text} mt-6 max-w-md text-[15px] leading-relaxed line-clamp-3`}>
               {project.description}
             </p>
 
             <dl className={`${THEME.line} mt-6 grid max-w-sm grid-cols-2 gap-4 border-t pt-4`}>
               <div>
-                <dt className={`${THEME.accent} text-[9px] uppercase tracking-[0.18em]`}>
+                <dt className={`${THEME.accent} text-[11px] uppercase tracking-[0.16em]`}>
                   Role
                 </dt>
-                <dd className={`${THEME.ink} mt-1 text-[11px]`}>{project.role}</dd>
+                <dd className={`${THEME.ink} mt-1 text-[13px]`}>{project.role}</dd>
               </div>
               <div>
-                <dt className={`${THEME.accent} text-[9px] uppercase tracking-[0.18em]`}>
+                <dt className={`${THEME.accent} text-[11px] uppercase tracking-[0.16em]`}>
                   Stack
                 </dt>
-                <dd className={`${THEME.ink} mt-1 text-[11px]`}>{project.stack}</dd>
+                <dd className={`${THEME.ink} mt-1 text-[13px]`}>{project.stack}</dd>
               </div>
             </dl>
 
@@ -194,7 +194,7 @@ export default function ProjectCarousel({ projects }) {
 
         {/* Right: image */}
         <div
-          className={`${THEME.panel} relative aspect-[4/3] w-full overflow-hidden lg:aspect-auto lg:min-h-[34rem] ${fade}`}
+          className={`${THEME.panel} relative aspect-[4/3] w-full overflow-hidden rounded-[6px] border border-[var(--line)] p-3 lg:aspect-auto lg:min-h-[34rem] lg:p-5 ${fade}`}
         >
           <Cover image={project.image} priority={index === 0} />
         </div>

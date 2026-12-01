@@ -57,7 +57,16 @@ export default function Navbar() {
 
       {/* Full-screen panel: profile */}
       <div id="site-menu" className={styles.panel}>
-        <div className="min-h-full bg-[var(--cream)] text-[var(--brown)]">
+        <div
+          className="min-h-full bg-[#F6EEDC] text-[#1E3A2B]"
+          style={{
+            "--cream": "#F6EEDC",
+            "--cream-light": "#FBF7EC",
+            "--line": "#DED5BF",
+            "--brown": "#1E3A2B",
+            "--brown-soft": "#3F5448",
+          }}
+        >
           <AboutIntro about={about} />
           <FactsBar facts={about.facts} />
           <Skills skills={about.skills} />

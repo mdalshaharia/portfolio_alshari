@@ -89,10 +89,10 @@ export default function Objectives() {
     >
       {/* Heading */}
       <div {...reveal(0, "max-w-3xl")}>
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-[var(--brown-soft)]">{EYEBROW}</p>
+        <p className="text-[12px] font-medium uppercase tracking-[0.22em] text-[var(--brown-soft)]">{EYEBROW}</p>
         <h2
           id="objective-title"
-          className="font-display mt-4 text-balance text-[clamp(2.25rem,5vw,4.25rem)] leading-[0.98] tracking-[-0.04em] text-[var(--brown)]"
+          className="font-display mt-4 text-balance text-[clamp(2.25rem,5vw,4.25rem)] leading-[1] tracking-[-0.02em] text-[var(--brown)]"
         >
           {HEADING}
         </h2>
@@ -107,7 +107,7 @@ export default function Objectives() {
           >
             <div {...reveal(i + 1, "h-full p-6 sm:p-8 lg:p-10")}>
               <div className="flex items-center justify-between">
-                <span className="font-display text-[44px] leading-none tracking-[-0.03em] text-[var(--brown-soft)] opacity-60 transition-opacity group-hover:opacity-100">
+                <span className="font-display text-[44px] leading-none tracking-[-0.02em] text-[#1E3A2B] transition-colors group-hover:text-[#D6307F]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="grid h-11 w-11 place-items-center rounded-[4px] border border-[var(--line)] text-[var(--brown)] transition-colors group-hover:border-[var(--brown)] group-hover:bg-[var(--brown)] group-hover:text-[var(--cream-light)]">
@@ -126,10 +126,10 @@ export default function Objectives() {
                 </span>
               </div>
 
-              <h3 className="font-display mt-14 text-[clamp(2rem,3.2vw,2.75rem)] leading-[1] tracking-[-0.03em] text-[var(--brown)] md:mt-20">
+              <h3 className="font-display mt-14 text-[clamp(2rem,3.2vw,2.75rem)] leading-[1] tracking-[-0.02em] text-[var(--brown)] md:mt-20">
                 {item.title}
               </h3>
-              <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-[var(--brown-soft)]">{item.text}</p>
+              <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[var(--brown-soft)]">{item.text}</p>
 
             </div>
           </li>
