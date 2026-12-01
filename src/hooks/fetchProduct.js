@@ -28,12 +28,20 @@ export async function getproducts(params = {}) {
   cacheLife("minutes");
   cacheTag("projects");
 
-  const res = await fetch(buildUrl("/projects", { limit: PAGE_SIZE, ...params }));
+  try {
+    const res = await fetch(buildUrl("/projects", { limit: PAGE_SIZE, ...params }));
 
-  if (!res.ok) throw new Error("Failed to load projects");
+    if (!res.ok) {
+      console.error(`Failed to load projects: ${res.status} ${res.statusText}`);
+      return [];
+    }
 
-  const data = await res.json();
-  return Array.isArray(data) ? data : [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Failed to load projects:", error);
+    return [];
+  }
 }
 
 export async function getProduct(id) {
@@ -43,9 +51,17 @@ export async function getProduct(id) {
 
   if (!id) return null;
 
-  const res = await fetch(`${BASE_URL}/projects/${encodeURIComponent(id)}`);
+  try {
+    const res = await fetch(`${BASE_URL}/projects/${encodeURIComponent(id)}`);
 
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Failed to load project");
-  return res.json();
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      console.error(`Failed to load project ${id}: ${res.status} ${res.statusText}`);
+      return null;
+    }
+    return await res.json();
+  } catch (error) {
+    console.error(`Failed to load project ${id}:`, error);
+    return null;
+  }
 }
